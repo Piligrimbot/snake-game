@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Snake Game - Premium</title>
     <style>
+        /* ... (все стили остаются без изменений) ... */
         * { user-select: none; -webkit-tap-highlight-color: transparent; }
         html, body {
             margin: 0; padding: 0; width: 100%; min-height: 100vh;
@@ -93,19 +94,10 @@
         }
         .close-icon {
             background: rgba(0,0,0,0.5);
-            border: none;
-            font-size: 24px;
-            cursor: pointer;
-            color: #ff8888;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            padding: 0;
-            margin: 0;
+            border: none; font-size: 24px; cursor: pointer; color: #ff8888;
+            width: 36px; height: 36px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s; padding: 0; margin: 0;
         }
         .close-icon:hover { color: #ff4444; background: rgba(255,255,255,0.2); }
         .close-icon:active { transform: scale(0.95); }
@@ -203,7 +195,6 @@
         </div>
         <div class="modal-scrollable">
             <h3>🏆 Топ игроков</h3>
-            <div style="font-size:11px; text-align:center; margin-bottom:10px; color:#aaa;">👑 Золото — лидер<br>⭐ Серебро — соперник<br>🔸 Бронза — звезда</div>
             <div id="leaderboardList"></div>
         </div>
     </div>
@@ -227,10 +218,44 @@
     if (tg) { tg.expand(); tg.ready(); tg.MainButton.hide(); setTimeout(() => { if(tg) tg.expand(); }, 100); }
     setTimeout(() => { if (tg) tg.expand(); document.body.style.minHeight = window.innerHeight + 'px'; }, 500);
 
+    // ========== ГЛОБАЛЬНЫЙ ЛИДЕРБОРД ==========
+    const API_URL = "http://localhost:8080";  // URL API бота
+    
+    async function saveGlobalRecord(name, score) {
+        try {
+            const response = await fetch(`${API_URL}/save_record`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    name: name,
+                    score: score
+                })
+            });
+            const result = await response.json();
+            if (result.success) {
+                console.log(`Рекорд сохранён! Место: ${result.rank}`);
+            }
+        } catch(e) {
+            console.log('Ошибка сохранения рекорда:', e);
+        }
+    }
+    
+    async function loadGlobalLeaderboard() {
+        try {
+            const response = await fetch(`${API_URL}/leaderboard`);
+            const data = await response.json();
+            return data;
+        } catch(e) {
+            console.log('Ошибка загрузки лидерборда:', e);
+            return [];
+        }
+    }
+    
     // ========== РЕКЛАМА ==========
     let lastAdTime = 0;
     const AD_COOLDOWN = 30000;
-    const BLOCK_ID = "27453";   // ← ТОЛЬКО ЦИФРЫ
+    const BLOCK_ID = "27453";
     
     async function showRewardedAd(rewardType, rewardCallback) {
         const now = Date.now();
@@ -258,7 +283,7 @@
             
             const result = await adController.show();
             
-            if (result && !result.error) {
+            if (result && result.done) {
                 lastAdTime = Date.now();
                 if (rewardCallback) rewardCallback();
                 document.getElementById('gameMessage').innerText = `🎉 +1 ${rewardType === 'life' ? 'жизнь' : 'щит'} получено!`;
@@ -404,9 +429,17 @@
     };
     
     let leaderboard = JSON.parse(localStorage.getItem('leaderboard')) || [];
-    function updateLeaderboard(name, score) { leaderboard.push({ name: name || 'Игрок', score: score, userId: userId, date: new Date().toISOString() }); leaderboard.sort((a,b) => b.score - a.score); leaderboard = leaderboard.slice(0, 10); localStorage.setItem('leaderboard', JSON.stringify(leaderboard)); }
+    function updateLeaderboard(name, score) {
+        // Сохраняем локально
+        leaderboard.push({ name: name, score: score, userId: userId, date: new Date().toISOString() });
+        leaderboard.sort((a,b) => b.score - a.score);
+        leaderboard = leaderboard.slice(0, 10);
+        localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
+        
+        // Сохраняем глобально
+        saveGlobalRecord(name, score);
+    }
     
-    // ========== ИМЯ (ПРИВЯЗКА К TELEGRAM ID) ==========
     function getPlayerName() { 
         return localStorage.getItem('playerName_' + userId) || 'Игрок'; 
     }
@@ -587,6 +620,67 @@
         else { if(dy > 0 && direction.y === 0) changeDirection({x: 0, y: 1}); else if(dy < 0 && direction.y === 0) changeDirection({x: 0, y: -1}); }
     });
     
+    // ========== РЕНДЕРИНГ ЛИДЕРБОРДА (ГЛОБАЛЬНЫЙ ТОП) ==========
+    async function renderLeaderboard() {
+        const container = document.getElementById('leaderboardList');
+        container.innerHTML = '<div style="color:white; text-align:center;">Загрузка...</div>';
+        
+        // Загружаем глобальный топ
+        const globalTop = await loadGlobalLeaderboard();
+        
+        container.innerHTML = '';
+        if(globalTop.length === 0) {
+            container.innerHTML = '<div style="color:white; text-align:center;">Пока нет рекордов</div>';
+            return;
+        }
+        
+        globalTop.forEach((entry, idx) => {
+            const div = document.createElement('div');
+            div.className = 'leaderboard-item';
+            
+            let rankDisplay = '';
+            let rankStyle = '';
+            let glowStyle = '';
+            let icon = '';
+            
+            if(idx === 0) {
+                icon = '👑';
+                rankDisplay = 'ЗОЛОТО';
+                rankStyle = 'color: #f7d44a; text-shadow: 0 0 8px #f7d44a; font-weight: bold;';
+                glowStyle = 'background: linear-gradient(135deg, rgba(247,212,74,0.2), rgba(247,212,74,0.05)); border-left: 4px solid #f7d44a;';
+            } else if(idx === 1) {
+                icon = '⭐';
+                rankDisplay = 'СЕРЕБРО';
+                rankStyle = 'color: #c0c0c0; font-weight: bold; text-shadow: 0 0 6px #c0c0c0;';
+                glowStyle = 'background: linear-gradient(135deg, rgba(192,192,192,0.15), rgba(192,192,192,0.02)); border-left: 4px solid #c0c0c0;';
+            } else if(idx === 2) {
+                icon = '🔸';
+                rankDisplay = 'БРОНЗА';
+                rankStyle = 'color: #cd7f32; font-weight: bold; text-shadow: 0 0 4px #cd7f32;';
+                glowStyle = 'background: linear-gradient(135deg, rgba(205,127,50,0.15), rgba(205,127,50,0.02)); border-left: 4px solid #cd7f32;';
+            } else {
+                icon = '';
+                rankDisplay = `${idx+1}`;
+                rankStyle = 'color: #f7d44a;';
+                glowStyle = '';
+            }
+            
+            div.style.cssText = glowStyle + ' padding: 12px; margin: 5px 0; border-radius: 12px; transition: all 0.2s;';
+            
+            div.innerHTML = `
+                <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 24px; ${rankStyle}">${icon}</span>
+                        <span style="font-weight: bold; ${rankStyle}">${rankDisplay}</span>
+                        <span style="color: white;">${entry.name}</span>
+                    </div>
+                    <span style="color: #f7d44a; font-weight: bold; font-size: 18px;">${entry.score} 🍎</span>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    }
+    
     function openShopModal() { document.getElementById('shopModal').style.display = 'flex'; renderShop(); }
     function closeShopModal() { document.getElementById('shopModal').style.display = 'none'; }
     function openLeaderboardModal() { document.getElementById('leaderboardModal').style.display = 'flex'; renderLeaderboard(); }
@@ -603,11 +697,6 @@
             container.appendChild(div);
         }
         document.getElementById('shieldShop').innerHTML = `<div class="shop-item"><div class="skin-preview">🛡️</div><div class="shop-name">Щит (защита от 1 удара)</div><div class="shop-price">200 💰</div><button class="buy-btn" onclick="buyShieldWithCoins()">Купить</button></div>`;
-    }
-    function renderLeaderboard() {
-        let container = document.getElementById('leaderboardList'); container.innerHTML = '';
-        if(leaderboard.length===0) { container.innerHTML='<div style="color:white; text-align:center;">Нет рекордов</div>'; return; }
-        leaderboard.forEach((e,i)=>{ let div=document.createElement('div'); div.className='leaderboard-item'; let icon=i===0?'👑':i===1?'⭐':i===2?'🔸':''; let rankDisplay=i===0?'ЗОЛОТО':i===1?'СЕРЕБРО':i===2?'БРОНЗА':`${i+1}`; div.innerHTML=`<div><span style="font-size:20px">${icon}</span> <strong>${rankDisplay}</strong> ${e.name}</div><span>${e.score} 🍎</span>`; container.appendChild(div); });
     }
     function renderReferralModal() {
         let container = document.getElementById('referralStats');
