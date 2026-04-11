@@ -5,60 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Snake Game - Premium</title>
     <style>
+        /* ... все стили остаются как были ... */
         * { user-select: none; -webkit-tap-highlight-color: transparent; }
-        html, body {
-            margin: 0; padding: 0; width: 100%; min-height: 100vh;
-            background: linear-gradient(135deg, #0a2f1a 0%, #0a1f0a 100%);
-            font-family: 'Segoe UI', 'Poppins', sans-serif;
-            display: flex; justify-content: center; align-items: center;
-        }
+        html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; background: linear-gradient(135deg, #0a2f1a 0%, #0a1f0a 100%); font-family: 'Segoe UI', 'Poppins', sans-serif; display: flex; justify-content: center; align-items: center; }
         body { padding: 10px; box-sizing: border-box; }
-        .game-container {
-            background: rgba(10, 25, 10, 0.6); border-radius: 32px; padding: 15px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
-            backdrop-filter: blur(4px); max-width: 95vw;
-        }
-        canvas {
-            display: block; margin: 0 auto; border-radius: 20px;
-            box-shadow: 0 0 0 3px #f7d44a, 0 0 0 6px #d48c2c, 0 15px 30px rgba(0,0,0,0.3);
-            cursor: pointer; touch-action: none; width: 100%; height: auto; max-width: 360px;
-        }
-        .start-overlay, .name-overlay {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9); backdrop-filter: blur(12px); z-index: 2000;
-            display: flex; justify-content: center; align-items: center; flex-direction: column;
-        }
-        .start-card, .name-card {
-            background: linear-gradient(135deg, #1a3a1a, #0e2a0e); border-radius: 48px;
-            padding: 30px 20px; text-align: center; border: 2px solid #f7d44a;
-            max-width: 280px; width: 80%; box-shadow: 0 20px 40px rgba(0,0,0,0.5);
-        }
+        .game-container { background: rgba(10, 25, 10, 0.6); border-radius: 32px; padding: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1); backdrop-filter: blur(4px); max-width: 95vw; }
+        canvas { display: block; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 0 3px #f7d44a, 0 0 0 6px #d48c2c, 0 15px 30px rgba(0,0,0,0.3); cursor: pointer; touch-action: none; width: 100%; height: auto; max-width: 360px; }
+        .start-overlay, .name-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(12px); z-index: 2000; display: flex; justify-content: center; align-items: center; flex-direction: column; }
+        .start-card, .name-card { background: linear-gradient(135deg, #1a3a1a, #0e2a0e); border-radius: 48px; padding: 30px 20px; text-align: center; border: 2px solid #f7d44a; max-width: 280px; width: 80%; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
         .start-card h1 { color: #f7d44a; font-size: 32px; margin: 0 0 10px; text-shadow: 0 0 10px #f7d44a; }
         .start-card p { color: #ddd; margin: 15px 0; font-size: 16px; }
-        .start-btn, .name-card button {
-            background: linear-gradient(135deg, #f7d44a, #d48c2c); border: none;
-            padding: 12px 25px; border-radius: 60px; font-size: 18px; font-weight: bold;
-            color: #1a3a1a; cursor: pointer; box-shadow: 0 4px 0 #8b5e1a; transition: 0.05s linear;
-        }
+        .start-btn, .name-card button { background: linear-gradient(135deg, #f7d44a, #d48c2c); border: none; padding: 12px 25px; border-radius: 60px; font-size: 18px; font-weight: bold; color: #1a3a1a; cursor: pointer; box-shadow: 0 4px 0 #8b5e1a; transition: 0.05s linear; }
         .start-btn:active, .name-card button:active { transform: translateY(2px); box-shadow: 0 2px 0 #8b5e1a; }
-        .name-card input {
-            width: 90%; padding: 12px; border-radius: 30px; border: none;
-            background: #0a2f1a; color: white; font-size: 16px; text-align: center;
-            margin: 15px 0; outline: none; font-family: inherit;
-        }
+        .name-card input { width: 90%; padding: 12px; border-radius: 30px; border: none; background: #0a2f1a; color: white; font-size: 16px; text-align: center; margin: 15px 0; outline: none; font-family: inherit; }
         .stats { display: flex; justify-content: space-between; margin-bottom: 15px; gap: 8px; flex-wrap: wrap; }
-        .stat-card {
-            background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5));
-            padding: 5px 12px; border-radius: 40px; color: #f7d44a; font-weight: bold;
-            backdrop-filter: blur(8px); font-size: 14px; display: flex; align-items: center; gap: 6px;
-            border: 1px solid rgba(247,212,74,0.3);
-        }
+        .stat-card { background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5)); padding: 5px 12px; border-radius: 40px; color: #f7d44a; font-weight: bold; backdrop-filter: blur(8px); font-size: 14px; display: flex; align-items: center; gap: 6px; border: 1px solid rgba(247,212,74,0.3); }
         .stat-card span:first-child { font-size: 18px; }
         .button-panel { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
-        button {
-            flex: 1; padding: 8px; border-radius: 40px; font-weight: bold; font-size: 12px;
-            cursor: pointer; border: none; transition: all 0.1s ease; font-family: inherit;
-        }
+        button { flex: 1; padding: 8px; border-radius: 40px; font-weight: bold; font-size: 12px; cursor: pointer; border: none; transition: all 0.1s ease; font-family: inherit; }
         .restart-btn { background: linear-gradient(135deg, #f7d44a, #d48c2c); color: #1a3a1a; box-shadow: 0 3px 0 #8b5e1a; }
         .restart-btn.disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
         .ad-btn { background: linear-gradient(135deg, #ff6b6b, #ff8e53); color: white; box-shadow: 0 3px 0 #a04020; }
@@ -68,52 +32,18 @@
         .pause-btn { background: linear-gradient(135deg, #ff9800, #f57c00); color: white; box-shadow: 0 3px 0 #e65100; }
         .daily-bonus-btn { background: linear-gradient(135deg, #4caf50, #2e7d32); color: white; box-shadow: 0 3px 0 #1b5e20; }
         button:active { transform: translateY(2px); box-shadow: 0 1px 0 #8b5e1a; }
-        .message {
-            text-align: center; color: #f7d44a; margin-top: 12px; font-size: 12px;
-            background: rgba(0,0,0,0.6); padding: 8px; border-radius: 40px; backdrop-filter: blur(4px);
-        }
-        .modal {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center;
-        }
-        .modal-content {
-            background: linear-gradient(135deg, #1a3a1a, #0e2a0e); border-radius: 32px;
-            padding: 20px; max-width: 330px; width: 85%; border: 2px solid #f7d44a;
-            max-height: 70vh; display: flex; flex-direction: column; overflow: hidden;
-            position: relative;
-        }
-        .modal-header {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            z-index: 10;
-            margin: 0;
-            padding: 0;
-            background: transparent;
-        }
-        .close-icon {
-            background: rgba(0,0,0,0.5);
-            border: none; font-size: 24px; cursor: pointer; color: #ff8888;
-            width: 36px; height: 36px; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            transition: all 0.2s; padding: 0; margin: 0;
-        }
+        .message { text-align: center; color: #f7d44a; margin-top: 12px; font-size: 12px; background: rgba(0,0,0,0.6); padding: 8px; border-radius: 40px; backdrop-filter: blur(4px); }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; }
+        .modal-content { background: linear-gradient(135deg, #1a3a1a, #0e2a0e); border-radius: 32px; padding: 20px; max-width: 330px; width: 85%; border: 2px solid #f7d44a; max-height: 70vh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+        .modal-header { position: absolute; top: 10px; right: 10px; z-index: 10; margin: 0; padding: 0; background: transparent; }
+        .close-icon { background: rgba(0,0,0,0.5); border: none; font-size: 24px; cursor: pointer; color: #ff8888; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s; padding: 0; margin: 0; }
         .close-icon:hover { color: #ff4444; background: rgba(255,255,255,0.2); }
         .close-icon:active { transform: scale(0.95); }
-        .modal-scrollable {
-            flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
-            padding-right: 5px; margin-top: 30px;
-        }
+        .modal-scrollable { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 5px; margin-top: 30px; }
         .modal-content h3, .modal-content h4 { color: #f7d44a; text-align: center; margin: 0 0 10px; }
-        .skin-item, .shop-item, .referral-stats {
-            display: flex; align-items: center; justify-content: space-between;
-            background: rgba(0,0,0,0.5); margin: 8px 0; padding: 8px; border-radius: 16px;
-        }
+        .skin-item, .shop-item, .referral-stats { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.5); margin: 8px 0; padding: 8px; border-radius: 16px; }
         .referral-stats { flex-direction: column; text-align: center; gap: 10px; color: white; }
-        .referral-link {
-            background: #0a2f1a; padding: 8px; border-radius: 12px; word-break: break-all;
-            font-size: 11px; color: #8bc34a;
-        }
+        .referral-link { background: #0a2f1a; padding: 8px; border-radius: 12px; word-break: break-all; font-size: 11px; color: #8bc34a; }
         .copy-btn { background: #f7d44a; border: none; padding: 6px 15px; border-radius: 30px; cursor: pointer; font-weight: bold; color: #1a3a1a; }
         .skin-preview { width: 40px; height: 40px; border-radius: 10px; }
         .skin-name, .shop-name { flex: 1; margin-left: 12px; color: white; font-size: 14px; }
@@ -121,12 +51,7 @@
         .buy-btn { background: #f7d44a; border: none; padding: 4px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; color: #1a3a1a; font-size: 12px; }
         .leaderboard-item { display: flex; justify-content: space-between; padding: 6px; border-bottom: 1px solid rgba(247,212,74,0.3); color: white; font-size: 13px; }
         @keyframes diamondTwinkle { 0% { filter: drop-shadow(0 0 5px #00ffff); } 50% { filter: drop-shadow(0 0 15px #00ffff); } 100% { filter: drop-shadow(0 0 5px #00ffff); } }
-        @media (max-width: 500px) {
-            .stat-card { font-size: 11px; padding: 4px 10px; }
-            button { padding: 8px; font-size: 10px; }
-            .game-container { padding: 10px; }
-            .modal-content { max-width: 300px; }
-        }
+        @media (max-width: 500px) { .stat-card { font-size: 11px; padding: 4px 10px; } button { padding: 8px; font-size: 10px; } .game-container { padding: 10px; } .modal-content { max-width: 300px; } }
     </style>
     <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 </head>
@@ -172,44 +97,9 @@
     <div class="message" id="gameMessage">✨ Нажмите "Играть" ✨</div>
 </div>
 
-<div id="shopModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <button class="close-icon" onclick="closeShopModal()">✕</button>
-        </div>
-        <div class="modal-scrollable">
-            <h3>🎨 Магазин</h3>
-            <h4>🎭 Скины</h4>
-            <div id="skinList"></div>
-            <h4>🛡️ Защита</h4>
-            <div id="shieldShop"></div>
-        </div>
-    </div>
-</div>
-
-<div id="leaderboardModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <button class="close-icon" onclick="closeLeaderboardModal()">✕</button>
-        </div>
-        <div class="modal-scrollable">
-            <h3>🏆 Глобальный топ игроков</h3>
-            <div id="leaderboardList"></div>
-        </div>
-    </div>
-</div>
-
-<div id="referralModal" class="modal">
-    <div class="modal-content">
-        <div class="modal-header">
-            <button class="close-icon" onclick="closeReferralModal()">✕</button>
-        </div>
-        <div class="modal-scrollable">
-            <h3>👥 Пригласи друзей</h3>
-            <div id="referralStats"></div>
-        </div>
-    </div>
-</div>
+<div id="shopModal" class="modal"><div class="modal-content"><div class="modal-header"><button class="close-icon" onclick="closeShopModal()">✕</button></div><div class="modal-scrollable"><h3>🎨 Магазин</h3><h4>🎭 Скины</h4><div id="skinList"></div><h4>🛡️ Защита</h4><div id="shieldShop"></div></div></div></div>
+<div id="leaderboardModal" class="modal"><div class="modal-content"><div class="modal-header"><button class="close-icon" onclick="closeLeaderboardModal()">✕</button></div><div class="modal-scrollable"><h3>🏆 Глобальный топ игроков</h3><div id="leaderboardList"></div></div></div></div>
+<div id="referralModal" class="modal"><div class="modal-content"><div class="modal-header"><button class="close-icon" onclick="closeReferralModal()">✕</button></div><div class="modal-scrollable"><h3>👥 Пригласи друзей</h3><div id="referralStats"></div></div></div></div>
 
 <script>
     // --- Telegram WebApp Init ---
@@ -222,41 +112,36 @@
     
     async function sendRecordToBot(name, score) {
         try {
+            let chatId = null;
+            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+                chatId = tg.initDataUnsafe.user.id;
+            }
+            
+            if (!chatId) {
+                console.log('Не удалось получить ID пользователя');
+                return false;
+            }
+            
             const text = `/save_record ${name}|${score}`;
             const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
             
-            // Отправляем сообщение боту от имени пользователя (через Telegram API)
-            // Для этого нужно знать chat_id — используем userId
-            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                const chatId = tg.initDataUnsafe.user.id;
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ chat_id: chatId, text: text })
-                });
-                const result = await response.json();
-                if (result.ok) {
-                    console.log('Рекорд отправлен в бота');
-                }
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ chat_id: chatId, text: text })
+            });
+            
+            const result = await response.json();
+            if (result.ok) {
+                console.log('✅ Рекорд отправлен:', name, score);
+                return true;
+            } else {
+                console.log('❌ Ошибка API:', result);
+                return false;
             }
         } catch(e) {
-            console.log('Ошибка отправки рекорда:', e);
-        }
-    }
-    
-    // ========== ЗАГРУЗКА ГЛОБАЛЬНОГО ТОПА ИЗ БОТА ==========
-    let globalLeaderboard = [];
-    
-    async function loadGlobalLeaderboard() {
-        try {
-            // Получаем топ через бота (отправляем запрос и ждём ответа)
-            // Упрощённо: пока используем заглушку, реальный топ будет через API бота
-            // Для полной реализации нужно создать отдельный API endpoint
-            console.log('Загрузка глобального топа...');
-            return [];
-        } catch(e) {
-            console.log('Ошибка загрузки топа:', e);
-            return [];
+            console.log('❌ Ошибка отправки:', e);
+            return false;
         }
     }
     
@@ -278,117 +163,68 @@
         
         try {
             document.getElementById('gameMessage').innerText = '🎬 Загрузка рекламы...';
-            
-            const adController = window.Adsgram?.init({
-                blockId: BLOCK_ID,
-                debug: false
-            });
-            
+            const adController = window.Adsgram?.init({ blockId: BLOCK_ID, debug: false });
             if (!adController) {
                 document.getElementById('gameMessage').innerText = '❌ Реклама временно недоступна';
                 return false;
             }
-            
             const result = await adController.show();
-            
             if (result && result.done) {
                 lastAdTime = Date.now();
                 if (rewardCallback) rewardCallback();
                 document.getElementById('gameMessage').innerText = `🎉 +1 ${rewardType === 'life' ? 'жизнь' : 'щит'} получено!`;
-                setTimeout(() => {
-                    if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨';
-                }, 2000);
+                setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 2000);
                 return true;
             } else {
                 document.getElementById('gameMessage').innerText = '❌ Досмотри рекламу до конца для награды!';
-                setTimeout(() => {
-                    if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨';
-                }, 2000);
+                setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 2000);
                 return false;
             }
         } catch (error) {
             console.log('Ad error:', error);
             document.getElementById('gameMessage').innerText = '❌ Ошибка загрузки рекламы. Попробуй позже.';
-            setTimeout(() => {
-                if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨';
-            }, 2000);
+            setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 2000);
             return false;
         }
     }
     
-    async function watchAdForLife() {
-        await showRewardedAd('life', () => {
-            lives++;
-            updateUI();
-            saveProgress();
-        });
-    }
-    
-    async function watchAdForShield() {
-        await showRewardedAd('shield', () => {
-            shields++;
-            updateUI();
-            saveProgress();
-        });
-    }
+    async function watchAdForLife() { await showRewardedAd('life', () => { lives++; updateUI(); saveProgress(); }); }
+    async function watchAdForShield() { await showRewardedAd('shield', () => { shields++; updateUI(); saveProgress(); }); }
     
     // ========== ЕЖЕДНЕВНЫЙ БОНУС ==========
     function getDailyBonus() {
         const today = new Date().toDateString();
         const lastBonus = localStorage.getItem('lastBonus_' + userId);
         const streak = parseInt(localStorage.getItem('bonusStreak_' + userId)) || 0;
-        
         if (lastBonus === today) {
             document.getElementById('gameMessage').innerText = '🎁 Бонус уже получен сегодня! Завтра будет новый!';
             return false;
         }
-        
-        const yesterday = new Date();
-        yesterday.setDate(yesterday.getDate() - 1);
+        const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
         const isConsecutive = lastBonus === yesterday.toDateString();
-        
         let newStreak = isConsecutive ? streak + 1 : 1;
         if (newStreak > 30) newStreak = 30;
-        
-        const rewards = {
-            1: 50, 2: 55, 3: 60, 4: 65, 5: 70, 6: 80, 7: 100,
-            8: 110, 9: 120, 10: 130, 11: 140, 12: 150, 13: 160, 14: 200,
-            15: 220, 16: 240, 17: 260, 18: 280, 19: 300, 20: 350,
-            21: 400, 22: 450, 23: 500, 24: 550, 25: 600, 26: 650,
-            27: 700, 28: 800, 29: 900, 30: 1500
-        };
-        
+        const rewards = { 1:50,2:55,3:60,4:65,5:70,6:80,7:100,8:110,9:120,10:130,11:140,12:150,13:160,14:200,15:220,16:240,17:260,18:280,19:300,20:350,21:400,22:450,23:500,24:550,25:600,26:650,27:700,28:800,29:900,30:1500 };
         let bonus = rewards[newStreak] || 50;
         coins += bonus;
         localStorage.setItem('snakeCoins_' + userId, coins);
         localStorage.setItem('lastBonus_' + userId, today);
         localStorage.setItem('bonusStreak_' + userId, newStreak);
         updateUI();
-        
         document.getElementById('gameMessage').innerHTML = `🎁 Бонус дня ${newStreak}! +${bonus} 💰`;
         setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 3000);
         return true;
     }
     
     // ========== ИГРОВЫЕ ПЕРЕМЕННЫЕ ==========
-    let gameStarted = false;
-    let gameLoopInterval = null;
-    let gameRunning = true;
-    let paused = false;
+    let gameStarted = false, gameLoopInterval = null, gameRunning = true, paused = false;
     
-    // ========== ПОЛУЧЕНИЕ TELEGRAM ID ==========
     function getUserId() {
-        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-            return tg.initDataUnsafe.user.id;
-        }
+        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) return tg.initDataUnsafe.user.id;
         let userId = localStorage.getItem('userId');
-        if (!userId) {
-            userId = 'user_' + Math.random().toString(36).substr(2, 9);
-            localStorage.setItem('userId', userId);
-        }
+        if (!userId) { userId = 'user_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('userId', userId); }
         return userId;
     }
-    
     let userId = getUserId();
     
     let referralCount = parseInt(localStorage.getItem('referralCount_' + userId)) || 0;
@@ -438,32 +274,16 @@
     
     let leaderboard = JSON.parse(localStorage.getItem('leaderboard')) || [];
     function updateLeaderboard(name, score) {
-        // Сохраняем локально
         leaderboard.push({ name: name, score: score, userId: userId, date: new Date().toISOString() });
         leaderboard.sort((a,b) => b.score - a.score);
         leaderboard = leaderboard.slice(0, 10);
         localStorage.setItem('leaderboard', JSON.stringify(leaderboard));
-        
-        // Отправляем рекорд в бота (глобально)
         sendRecordToBot(name, score);
     }
     
-    function getPlayerName() { 
-        return localStorage.getItem('playerName_' + userId) || 'Игрок'; 
-    }
-    
-    function setPlayerName(name) { 
-        if(name && name.trim()) { 
-            localStorage.setItem('playerName_' + userId, name.trim()); 
-            return true; 
-        } 
-        return false; 
-    }
-    
-    function hasSavedName() {
-        const savedName = localStorage.getItem('playerName_' + userId);
-        return savedName !== null && savedName.trim() !== "";
-    }
+    function getPlayerName() { return localStorage.getItem('playerName_' + userId) || 'Игрок'; }
+    function setPlayerName(name) { if(name && name.trim()) { localStorage.setItem('playerName_' + userId, name.trim()); return true; } return false; }
+    function hasSavedName() { return localStorage.getItem('playerName_' + userId) !== null; }
     
     function updateUI() {
         document.getElementById('score').innerText = score;
@@ -482,24 +302,10 @@
     function changeDirection(newDir) { if(!gameStarted || paused) return; if((direction.x === -newDir.x && direction.y === -newDir.y)) return; nextDirection = newDir; }
     
     function gameOver() {
-        if(shields > 0) { 
-            shields--; 
-            document.getElementById('gameMessage').innerText = '🛡️ Щит поглотил удар!';
-            setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 1000);
-            snake = [{x: 10, y: 10}]; direction = {x: 1, y: 0}; nextDirection = {x: 1, y: 0};
-            updateUI(); generateFood(); saveProgress();
-            return;
-        }
+        if(shields > 0) { shields--; document.getElementById('gameMessage').innerText = '🛡️ Щит поглотил удар!'; setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 1000); snake = [{x: 10, y: 10}]; direction = {x: 1, y: 0}; nextDirection = {x: 1, y: 0}; updateUI(); generateFood(); saveProgress(); return; }
         lives--;
         updateUI();
-        if(lives <= 0) {
-            gameRunning = false;
-            gameStarted = false;
-            clearInterval(gameLoopInterval);
-            document.getElementById('gameMessage').innerText = '💀 ИГРА ОКОНЧЕНА! Нажмите "Новая игра" 💀';
-            if(tg) tg.MainButton.setText('Начать заново').show();
-            return;
-        }
+        if(lives <= 0) { gameRunning = false; gameStarted = false; clearInterval(gameLoopInterval); document.getElementById('gameMessage').innerText = '💀 ИГРА ОКОНЧЕНА! Нажмите "Новая игра" 💀'; if(tg) tg.MainButton.setText('Начать заново').show(); return; }
         document.getElementById('gameMessage').innerText = `❤️ Потеряна жизнь! Осталось: ${lives}`;
         snake = [{x: 10, y: 10}]; direction = {x: 1, y: 0}; nextDirection = {x: 1, y: 0};
         updateUI(); generateFood();
@@ -517,7 +323,6 @@
         const head = {x: snake[0].x + direction.x, y: snake[0].y + direction.y};
         snake.unshift(head);
         let ate = false;
-        
         if(head.x === food.x && head.y === food.y) {
             score++; applesEaten++; coins += 10;
             updateUI(); generateFood(); saveProgress();
@@ -565,32 +370,18 @@
     
     function startGame() {
         if(gameLoopInterval) clearInterval(gameLoopInterval);
-        gameStarted = true;
-        gameRunning = true;
-        paused = false;
+        gameStarted = true; gameRunning = true; paused = false;
         document.getElementById('pauseBtn').innerHTML = '⏸️ Пауза';
-        snake = [{x: 10, y: 10}];
-        direction = {x: 1, y: 0};
-        nextDirection = {x: 1, y: 0};
-        score = 0;
-        applesEaten = 0;
-        bonusLife = null;
+        snake = [{x: 10, y: 10}]; direction = {x: 1, y: 0}; nextDirection = {x: 1, y: 0};
+        score = 0; applesEaten = 0; bonusLife = null;
         if(lives <= 0) lives = 3;
-        updateUI();
-        generateFood();
-        drawGame();
+        updateUI(); generateFood(); drawGame();
         gameLoopInterval = setInterval(gameStep, 180);
         document.getElementById('gameMessage').innerText = '✨ Игра началась! ✨';
         saveProgress();
     }
     
-    function togglePause() {
-        if(!gameStarted) return;
-        paused = !paused;
-        document.getElementById('pauseBtn').innerHTML = paused ? '▶️ Продолжить' : '⏸️ Пауза';
-        document.getElementById('gameMessage').innerText = paused ? '⏸️ Пауза' : '✨ Игра продолжается ✨';
-        if(!paused) drawGame();
-    }
+    function togglePause() { if(!gameStarted) return; paused = !paused; document.getElementById('pauseBtn').innerHTML = paused ? '▶️ Продолжить' : '⏸️ Пауза'; document.getElementById('gameMessage').innerText = paused ? '⏸️ Пауза' : '✨ Игра продолжается ✨'; if(!paused) drawGame(); }
     
     // --- Управление ---
     let mouseStart = { x: 0, y: 0, isDown: false };
@@ -628,69 +419,23 @@
         else { if(dy > 0 && direction.y === 0) changeDirection({x: 0, y: 1}); else if(dy < 0 && direction.y === 0) changeDirection({x: 0, y: -1}); }
     });
     
-    // ========== РЕНДЕРИНГ ЛИДЕРБОРДА ==========
     async function renderLeaderboard() {
         const container = document.getElementById('leaderboardList');
         container.innerHTML = '<div style="color:white; text-align:center;">Загрузка...</div>';
-        
-        // Загружаем глобальный топ (пока заглушка, для полной реализации нужно API)
-        const globalTop = await loadGlobalLeaderboard();
-        
         container.innerHTML = '';
-        
-        // Показываем локальный топ, так как глобальный ещё не реализован
-        if(leaderboard.length === 0) {
-            container.innerHTML = '<div style="color:white; text-align:center;">Нет рекордов</div>';
-            return;
-        }
-        
+        if(leaderboard.length === 0) { container.innerHTML = '<div style="color:white; text-align:center;">Нет рекордов</div>'; return; }
         leaderboard.forEach((entry, idx) => {
             const div = document.createElement('div');
             div.className = 'leaderboard-item';
-            
-            let rankDisplay = '';
-            let rankStyle = '';
-            let glowStyle = '';
-            let icon = '';
-            
-            if(idx === 0) {
-                icon = '👑';
-                rankDisplay = 'ЗОЛОТО';
-                rankStyle = 'color: #f7d44a; text-shadow: 0 0 8px #f7d44a; font-weight: bold;';
-                glowStyle = 'background: linear-gradient(135deg, rgba(247,212,74,0.2), rgba(247,212,74,0.05)); border-left: 4px solid #f7d44a;';
-            } else if(idx === 1) {
-                icon = '⭐';
-                rankDisplay = 'СЕРЕБРО';
-                rankStyle = 'color: #c0c0c0; font-weight: bold; text-shadow: 0 0 6px #c0c0c0;';
-                glowStyle = 'background: linear-gradient(135deg, rgba(192,192,192,0.15), rgba(192,192,192,0.02)); border-left: 4px solid #c0c0c0;';
-            } else if(idx === 2) {
-                icon = '🔸';
-                rankDisplay = 'БРОНЗА';
-                rankStyle = 'color: #cd7f32; font-weight: bold; text-shadow: 0 0 4px #cd7f32;';
-                glowStyle = 'background: linear-gradient(135deg, rgba(205,127,50,0.15), rgba(205,127,50,0.02)); border-left: 4px solid #cd7f32;';
-            } else {
-                icon = '';
-                rankDisplay = `${idx+1}`;
-                rankStyle = 'color: #f7d44a;';
-                glowStyle = '';
-            }
-            
+            let rankDisplay = '', rankStyle = '', glowStyle = '', icon = '';
+            if(idx === 0) { icon = '👑'; rankDisplay = 'ЗОЛОТО'; rankStyle = 'color: #f7d44a; text-shadow: 0 0 8px #f7d44a; font-weight: bold;'; glowStyle = 'background: linear-gradient(135deg, rgba(247,212,74,0.2), rgba(247,212,74,0.05)); border-left: 4px solid #f7d44a;'; }
+            else if(idx === 1) { icon = '⭐'; rankDisplay = 'СЕРЕБРО'; rankStyle = 'color: #c0c0c0; font-weight: bold; text-shadow: 0 0 6px #c0c0c0;'; glowStyle = 'background: linear-gradient(135deg, rgba(192,192,192,0.15), rgba(192,192,192,0.02)); border-left: 4px solid #c0c0c0;'; }
+            else if(idx === 2) { icon = '🔸'; rankDisplay = 'БРОНЗА'; rankStyle = 'color: #cd7f32; font-weight: bold; text-shadow: 0 0 4px #cd7f32;'; glowStyle = 'background: linear-gradient(135deg, rgba(205,127,50,0.15), rgba(205,127,50,0.02)); border-left: 4px solid #cd7f32;'; }
+            else { icon = ''; rankDisplay = `${idx+1}`; rankStyle = 'color: #f7d44a;'; glowStyle = ''; }
             div.style.cssText = glowStyle + ' padding: 12px; margin: 5px 0; border-radius: 12px; transition: all 0.2s;';
-            
-            div.innerHTML = `
-                <div style="display: flex; justify-content: space-between; width: 100%; align-items: center;">
-                    <div style="display: flex; align-items: center; gap: 12px;">
-                        <span style="font-size: 24px; ${rankStyle}">${icon}</span>
-                        <span style="font-weight: bold; ${rankStyle}">${rankDisplay}</span>
-                        <span style="color: white;">${entry.name}</span>
-                    </div>
-                    <span style="color: #f7d44a; font-weight: bold; font-size: 18px;">${entry.score} 🍎</span>
-                </div>
-            `;
+            div.innerHTML = `<div style="display: flex; justify-content: space-between; width: 100%; align-items: center;"><div style="display: flex; align-items: center; gap: 12px;"><span style="font-size: 24px; ${rankStyle}">${icon}</span><span style="font-weight: bold; ${rankStyle}">${rankDisplay}</span><span style="color: white;">${entry.name}</span></div><span style="color: #f7d44a; font-weight: bold; font-size: 18px;">${entry.score} 🍎</span></div>`;
             container.appendChild(div);
         });
-        
-        // Добавляем сообщение о глобальном топе
         const infoDiv = document.createElement('div');
         infoDiv.style.cssText = 'margin-top: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 12px; text-align: center; font-size: 11px; color: #aaa;';
         infoDiv.innerHTML = '📊 <b>Глобальный топ</b> можно посмотреть в боте: /top';
@@ -723,37 +468,23 @@
     function buySkin(id) { let skin=skins[id]; if(ownedSkins.includes(id)){ currentSkin=id; localStorage.setItem('currentSkin_'+userId,currentSkin); document.getElementById('gameMessage').innerText=`✨ Скин ${skin.name} активирован!`; renderShop(); return; } if(coins>=skin.price){ coins-=skin.price; ownedSkins.push(id); currentSkin=id; localStorage.setItem('snakeCoins_'+userId,coins); localStorage.setItem('ownedSkins_'+userId,JSON.stringify(ownedSkins)); localStorage.setItem('currentSkin_'+userId,currentSkin); updateUI(); document.getElementById('gameMessage').innerText=`🎉 Куплен ${skin.name}!`; renderShop(); } else { document.getElementById('gameMessage').innerText=`❌ Нужно ${skin.price} 💰`; } }
     function buyShieldWithCoins() { if(coins>=200){ coins-=200; shields++; localStorage.setItem('snakeCoins_'+userId,coins); localStorage.setItem('snakeShields_'+userId,shields); updateUI(); document.getElementById('gameMessage').innerText='🛡️ Щит куплен!'; renderShop(); } else { document.getElementById('gameMessage').innerText='❌ Нужно 200 💰'; } }
     
-    // ========== ЛОГИКА СТАРТА ==========
     function onStartGame() {
         document.getElementById('startOverlay').style.display = 'none';
-        
-        if (hasSavedName()) {
-            startGame();
-        } else {
-            document.getElementById('nameOverlay').style.display = 'flex';
-            document.getElementById('playerNameInput').focus();
-        }
+        if (hasSavedName()) { startGame(); }
+        else { document.getElementById('nameOverlay').style.display = 'flex'; document.getElementById('playerNameInput').focus(); }
     }
-    
     function onConfirmName() {
         const nameInput = document.getElementById('playerNameInput');
         const playerName = nameInput.value.trim();
-        if (playerName === "") {
-            alert("Пожалуйста, введите ваше имя!");
-            return;
-        }
+        if (playerName === "") { alert("Пожалуйста, введите ваше имя!"); return; }
         setPlayerName(playerName);
         document.getElementById('nameOverlay').style.display = 'none';
         startGame();
     }
     
-    // --- ПРИВЯЗКА ОБРАБОТЧИКОВ ---
     document.getElementById('startGameBtn').addEventListener('click', onStartGame);
     document.getElementById('confirmNameBtn').addEventListener('click', onConfirmName);
-    document.getElementById('playerNameInput').addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') onConfirmName();
-    });
-    
+    document.getElementById('playerNameInput').addEventListener('keypress', (e) => { if(e.key === 'Enter') onConfirmName(); });
     document.getElementById('restartBtn').addEventListener('click', () => { if(lives <= 0 || !gameRunning) startGame(); });
     document.getElementById('pauseBtn').addEventListener('click', () => togglePause());
     document.getElementById('adLifeBtn').addEventListener('click', () => watchAdForLife());
