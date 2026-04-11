@@ -4,56 +4,47 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Snake Game - Premium</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
-        /* ... все стили остаются как были ... */
         * { user-select: none; -webkit-tap-highlight-color: transparent; }
         html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; background: linear-gradient(135deg, #0a2f1a 0%, #0a1f0a 100%); font-family: 'Segoe UI', 'Poppins', sans-serif; display: flex; justify-content: center; align-items: center; }
         body { padding: 10px; box-sizing: border-box; }
-        .game-container { background: rgba(10, 25, 10, 0.6); border-radius: 32px; padding: 15px; box-shadow: 0 20px 40px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1); backdrop-filter: blur(4px); max-width: 95vw; }
-        canvas { display: block; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 0 3px #f7d44a, 0 0 0 6px #d48c2c, 0 15px 30px rgba(0,0,0,0.3); cursor: pointer; touch-action: none; width: 100%; height: auto; max-width: 360px; }
+        .game-container { background: rgba(10,25,10,0.6); border-radius: 32px; padding: 15px; backdrop-filter: blur(4px); max-width: 95vw; }
+        canvas { display: block; margin: 0 auto; border-radius: 20px; box-shadow: 0 0 0 3px #f7d44a, 0 0 0 6px #d48c2c; cursor: pointer; width: 100%; height: auto; max-width: 360px; }
         .start-overlay, .name-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); backdrop-filter: blur(12px); z-index: 2000; display: flex; justify-content: center; align-items: center; flex-direction: column; }
-        .start-card, .name-card { background: linear-gradient(135deg, #1a3a1a, #0e2a0e); border-radius: 48px; padding: 30px 20px; text-align: center; border: 2px solid #f7d44a; max-width: 280px; width: 80%; box-shadow: 0 20px 40px rgba(0,0,0,0.5); }
-        .start-card h1 { color: #f7d44a; font-size: 32px; margin: 0 0 10px; text-shadow: 0 0 10px #f7d44a; }
-        .start-card p { color: #ddd; margin: 15px 0; font-size: 16px; }
-        .start-btn, .name-card button { background: linear-gradient(135deg, #f7d44a, #d48c2c); border: none; padding: 12px 25px; border-radius: 60px; font-size: 18px; font-weight: bold; color: #1a3a1a; cursor: pointer; box-shadow: 0 4px 0 #8b5e1a; transition: 0.05s linear; }
-        .start-btn:active, .name-card button:active { transform: translateY(2px); box-shadow: 0 2px 0 #8b5e1a; }
-        .name-card input { width: 90%; padding: 12px; border-radius: 30px; border: none; background: #0a2f1a; color: white; font-size: 16px; text-align: center; margin: 15px 0; outline: none; font-family: inherit; }
+        .start-card, .name-card { background: linear-gradient(135deg, #1a3a1a, #0e2a0e); border-radius: 48px; padding: 30px 20px; text-align: center; border: 2px solid #f7d44a; max-width: 280px; width: 80%; }
+        .start-card h1 { color: #f7d44a; font-size: 32px; margin: 0; text-shadow: 0 0 10px #f7d44a; }
+        .start-btn, .name-card button { background: linear-gradient(135deg, #f7d44a, #d48c2c); border: none; padding: 12px 25px; border-radius: 60px; font-size: 18px; font-weight: bold; color: #1a3a1a; cursor: pointer; box-shadow: 0 4px 0 #8b5e1a; }
+        .name-card input { width: 90%; padding: 12px; border-radius: 30px; border: none; background: #0a2f1a; color: white; font-size: 16px; text-align: center; margin: 15px 0; outline: none; }
         .stats { display: flex; justify-content: space-between; margin-bottom: 15px; gap: 8px; flex-wrap: wrap; }
-        .stat-card { background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.5)); padding: 5px 12px; border-radius: 40px; color: #f7d44a; font-weight: bold; backdrop-filter: blur(8px); font-size: 14px; display: flex; align-items: center; gap: 6px; border: 1px solid rgba(247,212,74,0.3); }
-        .stat-card span:first-child { font-size: 18px; }
+        .stat-card { background: rgba(0,0,0,0.6); padding: 5px 12px; border-radius: 40px; color: #f7d44a; font-weight: bold; font-size: 14px; display: flex; align-items: center; gap: 6px; }
         .button-panel { display: flex; gap: 8px; margin-top: 15px; flex-wrap: wrap; }
-        button { flex: 1; padding: 8px; border-radius: 40px; font-weight: bold; font-size: 12px; cursor: pointer; border: none; transition: all 0.1s ease; font-family: inherit; }
+        button { flex: 1; padding: 8px; border-radius: 40px; font-weight: bold; font-size: 12px; cursor: pointer; border: none; }
         .restart-btn { background: linear-gradient(135deg, #f7d44a, #d48c2c); color: #1a3a1a; box-shadow: 0 3px 0 #8b5e1a; }
-        .restart-btn.disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-        .ad-btn { background: linear-gradient(135deg, #ff6b6b, #ff8e53); color: white; box-shadow: 0 3px 0 #a04020; }
-        .shop-btn { background: linear-gradient(135deg, #6b5bff, #8e53ff); color: white; box-shadow: 0 3px 0 #4020a0; }
-        .leaderboard-btn { background: linear-gradient(135deg, #4a9eff, #2c7dd4); color: white; box-shadow: 0 3px 0 #1a4d8b; }
-        .referral-btn { background: linear-gradient(135deg, #00c853, #009624); color: white; box-shadow: 0 3px 0 #00661a; }
-        .pause-btn { background: linear-gradient(135deg, #ff9800, #f57c00); color: white; box-shadow: 0 3px 0 #e65100; }
-        .daily-bonus-btn { background: linear-gradient(135deg, #4caf50, #2e7d32); color: white; box-shadow: 0 3px 0 #1b5e20; }
+        .ad-btn { background: linear-gradient(135deg, #ff6b6b, #ff8e53); color: white; }
+        .shop-btn { background: linear-gradient(135deg, #6b5bff, #8e53ff); color: white; }
+        .leaderboard-btn { background: linear-gradient(135deg, #4a9eff, #2c7dd4); color: white; }
+        .referral-btn { background: linear-gradient(135deg, #00c853, #009624); color: white; }
+        .pause-btn { background: linear-gradient(135deg, #ff9800, #f57c00); color: white; }
+        .daily-bonus-btn { background: linear-gradient(135deg, #4caf50, #2e7d32); color: white; }
         button:active { transform: translateY(2px); box-shadow: 0 1px 0 #8b5e1a; }
-        .message { text-align: center; color: #f7d44a; margin-top: 12px; font-size: 12px; background: rgba(0,0,0,0.6); padding: 8px; border-radius: 40px; backdrop-filter: blur(4px); }
+        .message { text-align: center; color: #f7d44a; margin-top: 12px; font-size: 12px; background: rgba(0,0,0,0.6); padding: 8px; border-radius: 40px; }
         .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 1000; justify-content: center; align-items: center; }
         .modal-content { background: linear-gradient(135deg, #1a3a1a, #0e2a0e); border-radius: 32px; padding: 20px; max-width: 330px; width: 85%; border: 2px solid #f7d44a; max-height: 70vh; display: flex; flex-direction: column; overflow: hidden; position: relative; }
-        .modal-header { position: absolute; top: 10px; right: 10px; z-index: 10; margin: 0; padding: 0; background: transparent; }
-        .close-icon { background: rgba(0,0,0,0.5); border: none; font-size: 24px; cursor: pointer; color: #ff8888; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: all 0.2s; padding: 0; margin: 0; }
-        .close-icon:hover { color: #ff4444; background: rgba(255,255,255,0.2); }
-        .close-icon:active { transform: scale(0.95); }
-        .modal-scrollable { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 5px; margin-top: 30px; }
-        .modal-content h3, .modal-content h4 { color: #f7d44a; text-align: center; margin: 0 0 10px; }
+        .modal-header { position: absolute; top: 10px; right: 10px; }
+        .close-icon { background: rgba(0,0,0,0.5); border: none; font-size: 24px; cursor: pointer; color: #ff8888; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .modal-scrollable { flex: 1; overflow-y: auto; padding-right: 5px; margin-top: 30px; }
         .skin-item, .shop-item, .referral-stats { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.5); margin: 8px 0; padding: 8px; border-radius: 16px; }
         .referral-stats { flex-direction: column; text-align: center; gap: 10px; color: white; }
         .referral-link { background: #0a2f1a; padding: 8px; border-radius: 12px; word-break: break-all; font-size: 11px; color: #8bc34a; }
         .copy-btn { background: #f7d44a; border: none; padding: 6px 15px; border-radius: 30px; cursor: pointer; font-weight: bold; color: #1a3a1a; }
         .skin-preview { width: 40px; height: 40px; border-radius: 10px; }
         .skin-name, .shop-name { flex: 1; margin-left: 12px; color: white; font-size: 14px; }
-        .skin-price, .shop-price { color: #f7d44a; font-weight: bold; font-size: 13px; }
-        .buy-btn { background: #f7d44a; border: none; padding: 4px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; color: #1a3a1a; font-size: 12px; }
-        .leaderboard-item { display: flex; justify-content: space-between; padding: 6px; border-bottom: 1px solid rgba(247,212,74,0.3); color: white; font-size: 13px; }
-        @keyframes diamondTwinkle { 0% { filter: drop-shadow(0 0 5px #00ffff); } 50% { filter: drop-shadow(0 0 15px #00ffff); } 100% { filter: drop-shadow(0 0 5px #00ffff); } }
-        @media (max-width: 500px) { .stat-card { font-size: 11px; padding: 4px 10px; } button { padding: 8px; font-size: 10px; } .game-container { padding: 10px; } .modal-content { max-width: 300px; } }
+        .skin-price, .shop-price { color: #f7d44a; font-weight: bold; }
+        .buy-btn { background: #f7d44a; border: none; padding: 4px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; }
+        .leaderboard-item { display: flex; justify-content: space-between; padding: 6px; border-bottom: 1px solid rgba(247,212,74,0.3); color: white; }
+        @media (max-width: 500px) { .stat-card { font-size: 11px; padding: 4px 10px; } button { padding: 8px; font-size: 10px; } }
     </style>
-    <script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 </head>
 <body>
 
@@ -102,46 +93,70 @@
 <div id="referralModal" class="modal"><div class="modal-content"><div class="modal-header"><button class="close-icon" onclick="closeReferralModal()">✕</button></div><div class="modal-scrollable"><h3>👥 Пригласи друзей</h3><div id="referralStats"></div></div></div></div>
 
 <script>
-    // --- Telegram WebApp Init ---
+    // --- Telegram WebApp ---
     let tg = window.Telegram?.WebApp;
-    if (tg) { tg.expand(); tg.ready(); tg.MainButton.hide(); setTimeout(() => { if(tg) tg.expand(); }, 100); }
-    setTimeout(() => { if (tg) tg.expand(); document.body.style.minHeight = window.innerHeight + 'px'; }, 500);
-
+    if (tg) {
+        tg.expand();
+        tg.ready();
+        tg.MainButton.hide();
+    }
+    
+    // Получаем ID пользователя из Telegram
+    let userId = null;
+    if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        userId = tg.initDataUnsafe.user.id;
+    } else {
+        // Для теста в браузере
+        userId = localStorage.getItem('userId') || 'user_' + Math.random().toString(36).substr(2, 9);
+        localStorage.setItem('userId', userId);
+    }
+    
     // ========== ОТПРАВКА РЕКОРДА В БОТА ==========
     const BOT_TOKEN = "8769406402:AAGZn0Jh7FpQ-X5X_6mEHjWsINzJbjoK4X0";
     
     async function sendRecordToBot(name, score) {
+        if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) {
+            console.log('Не в Telegram, рекорд не отправлен');
+            return;
+        }
+        
+        const chatId = tg.initDataUnsafe.user.id;
+        const text = `/save_record ${name}|${score}`;
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        
         try {
-            let chatId = null;
-            if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
-                chatId = tg.initDataUnsafe.user.id;
-            }
-            
-            if (!chatId) {
-                console.log('Не удалось получить ID пользователя');
-                return false;
-            }
-            
-            const text = `/save_record ${name}|${score}`;
-            const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
-            
             const response = await fetch(url, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ chat_id: chatId, text: text })
             });
-            
             const result = await response.json();
             if (result.ok) {
-                console.log('✅ Рекорд отправлен:', name, score);
-                return true;
+                console.log('✅ Рекорд отправлен в бота');
             } else {
-                console.log('❌ Ошибка API:', result);
-                return false;
+                console.log('❌ Ошибка:', result.description);
             }
         } catch(e) {
             console.log('❌ Ошибка отправки:', e);
-            return false;
+        }
+    }
+    
+    // ========== ЗАГРУЗКА ГЛОБАЛЬНОГО ТОПА ==========
+    let globalLeaderboard = [];
+    
+    async function loadGlobalLeaderboard() {
+        if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) {
+            return [];
+        }
+        
+        try {
+            const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates`, {
+                method: 'GET'
+            });
+            // Это упрощённый вариант. Для полной реализации нужно API.
+            return [];
+        } catch(e) {
+            return [];
         }
     }
     
@@ -154,20 +169,14 @@
         const now = Date.now();
         if (now - lastAdTime < AD_COOLDOWN) {
             const secondsLeft = Math.ceil((AD_COOLDOWN - (now - lastAdTime)) / 1000);
-            document.getElementById('gameMessage').innerText = `⏳ Подожди ${secondsLeft} сек перед следующим просмотром!`;
-            setTimeout(() => {
-                if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨';
-            }, 2000);
+            document.getElementById('gameMessage').innerText = `⏳ Подожди ${secondsLeft} сек`;
+            setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 2000);
             return false;
         }
-        
         try {
             document.getElementById('gameMessage').innerText = '🎬 Загрузка рекламы...';
             const adController = window.Adsgram?.init({ blockId: BLOCK_ID, debug: false });
-            if (!adController) {
-                document.getElementById('gameMessage').innerText = '❌ Реклама временно недоступна';
-                return false;
-            }
+            if (!adController) { document.getElementById('gameMessage').innerText = '❌ Реклама недоступна'; return false; }
             const result = await adController.show();
             if (result && result.done) {
                 lastAdTime = Date.now();
@@ -176,14 +185,13 @@
                 setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 2000);
                 return true;
             } else {
-                document.getElementById('gameMessage').innerText = '❌ Досмотри рекламу до конца для награды!';
+                document.getElementById('gameMessage').innerText = '❌ Досмотри рекламу до конца!';
                 setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 2000);
                 return false;
             }
         } catch (error) {
             console.log('Ad error:', error);
-            document.getElementById('gameMessage').innerText = '❌ Ошибка загрузки рекламы. Попробуй позже.';
-            setTimeout(() => { if(gameStarted) document.getElementById('gameMessage').innerText = '✨ Игра продолжается ✨'; }, 2000);
+            document.getElementById('gameMessage').innerText = '❌ Ошибка рекламы';
             return false;
         }
     }
@@ -197,7 +205,7 @@
         const lastBonus = localStorage.getItem('lastBonus_' + userId);
         const streak = parseInt(localStorage.getItem('bonusStreak_' + userId)) || 0;
         if (lastBonus === today) {
-            document.getElementById('gameMessage').innerText = '🎁 Бонус уже получен сегодня! Завтра будет новый!';
+            document.getElementById('gameMessage').innerText = '🎁 Бонус уже получен!';
             return false;
         }
         const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
@@ -218,14 +226,6 @@
     
     // ========== ИГРОВЫЕ ПЕРЕМЕННЫЕ ==========
     let gameStarted = false, gameLoopInterval = null, gameRunning = true, paused = false;
-    
-    function getUserId() {
-        if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) return tg.initDataUnsafe.user.id;
-        let userId = localStorage.getItem('userId');
-        if (!userId) { userId = 'user_' + Math.random().toString(36).substr(2, 9); localStorage.setItem('userId', userId); }
-        return userId;
-    }
-    let userId = getUserId();
     
     let referralCount = parseInt(localStorage.getItem('referralCount_' + userId)) || 0;
     let referralBonus = parseInt(localStorage.getItem('referralBonus_' + userId)) || 0;
@@ -273,6 +273,7 @@
     };
     
     let leaderboard = JSON.parse(localStorage.getItem('leaderboard')) || [];
+    
     function updateLeaderboard(name, score) {
         leaderboard.push({ name: name, score: score, userId: userId, date: new Date().toISOString() });
         leaderboard.sort((a,b) => b.score - a.score);
@@ -295,6 +296,7 @@
         if(lives > 0 && gameRunning && gameStarted) { restartBtn.classList.add('disabled'); restartBtn.disabled = true; }
         else { restartBtn.classList.remove('disabled'); restartBtn.disabled = false; }
     }
+    
     function generateFood() { let newFood; do { newFood = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) }; } while(snake.some(s => s.x === newFood.x && s.y === newFood.y) || (bonusLife && bonusLife.x === newFood.x && bonusLife.y === newFood.y)); food = newFood; }
     function generateBonusLife() { if(bonusLife) return; let newLife; do { newLife = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) }; } while(snake.some(s => s.x === newLife.x && s.y === newLife.y) || (food.x === newLife.x && food.y === newLife.y)); bonusLife = newLife; }
     function saveProgress() { localStorage.setItem('snakeCoins_' + userId, coins); localStorage.setItem('snakeShields_' + userId, shields); localStorage.setItem('snakeLives_' + userId, lives); }
@@ -422,8 +424,8 @@
     async function renderLeaderboard() {
         const container = document.getElementById('leaderboardList');
         container.innerHTML = '<div style="color:white; text-align:center;">Загрузка...</div>';
-        container.innerHTML = '';
         if(leaderboard.length === 0) { container.innerHTML = '<div style="color:white; text-align:center;">Нет рекордов</div>'; return; }
+        container.innerHTML = '';
         leaderboard.forEach((entry, idx) => {
             const div = document.createElement('div');
             div.className = 'leaderboard-item';
@@ -504,6 +506,6 @@
     window.closeReferralModal = closeReferralModal;
     window.copyReferralLink = copyReferralLink;
 </script>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="https://sad.adsgram.ai/js/sad.min.js"></script>
 </body>
 </html>
