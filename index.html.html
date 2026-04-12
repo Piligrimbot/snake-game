@@ -3,9 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="author" content="https://t.me/zevs_svez">
+    <meta name="copyright" content="© 2026 Telegram: @zevs_svez">
     <title>Snake Game - Premium</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
+        /* ... все стили остаются без изменений ... */
         * { user-select: none; -webkit-tap-highlight-color: transparent; }
         html, body { margin: 0; padding: 0; width: 100%; min-height: 100vh; background: linear-gradient(135deg, #0a2f1a 0%, #0a1f0a 100%); font-family: 'Segoe UI', 'Poppins', sans-serif; display: flex; justify-content: center; align-items: center; }
         body { padding: 10px; box-sizing: border-box; }
@@ -44,6 +47,8 @@
         .buy-btn { background: #f7d44a; border: none; padding: 4px 12px; border-radius: 20px; cursor: pointer; font-weight: bold; }
         .leaderboard-item { display: flex; justify-content: space-between; padding: 6px; border-bottom: 1px solid rgba(247,212,74,0.3); color: white; }
         @media (max-width: 500px) { .stat-card { font-size: 11px; padding: 4px 10px; } button { padding: 8px; font-size: 10px; } }
+        .copyright { text-align: center; font-size: 10px; color: #555; margin-top: 10px; padding: 5px; }
+        .copyright a { color: #888; text-decoration: none; }
     </style>
 </head>
 <body>
@@ -86,6 +91,9 @@
         <button class="ad-btn" id="adShieldBtn">🎥 +1 Щит</button>
     </div>
     <div class="message" id="gameMessage">✨ Нажмите "Играть" ✨</div>
+    <div class="copyright">
+        🐍 Game by <a href="https://t.me/zevs_svez" target="_blank">@zevs_svez</a>
+    </div>
 </div>
 
 <div id="shopModal" class="modal"><div class="modal-content"><div class="modal-header"><button class="close-icon" onclick="closeShopModal()">✕</button></div><div class="modal-scrollable"><h3>🎨 Магазин</h3><h4>🎭 Скины</h4><div id="skinList"></div><h4>🛡️ Защита</h4><div id="shieldShop"></div></div></div></div>
@@ -106,7 +114,6 @@
     if (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) {
         userId = tg.initDataUnsafe.user.id;
     } else {
-        // Для теста в браузере
         userId = localStorage.getItem('userId') || 'user_' + Math.random().toString(36).substr(2, 9);
         localStorage.setItem('userId', userId);
     }
@@ -138,25 +145,6 @@
             }
         } catch(e) {
             console.log('❌ Ошибка отправки:', e);
-        }
-    }
-    
-    // ========== ЗАГРУЗКА ГЛОБАЛЬНОГО ТОПА ==========
-    let globalLeaderboard = [];
-    
-    async function loadGlobalLeaderboard() {
-        if (!tg || !tg.initDataUnsafe || !tg.initDataUnsafe.user) {
-            return [];
-        }
-        
-        try {
-            const response = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/getUpdates`, {
-                method: 'GET'
-            });
-            // Это упрощённый вариант. Для полной реализации нужно API.
-            return [];
-        } catch(e) {
-            return [];
         }
     }
     
@@ -368,6 +356,11 @@
         ctx.shadowBlur = 0;
         ctx.fillStyle = '#ff4444'; ctx.fillRect(food.x*gridSize+2, food.y*gridSize+2, gridSize-4, gridSize-4);
         if(bonusLife) { ctx.fillStyle = '#ff3366'; ctx.fillRect(bonusLife.x*gridSize+2, bonusLife.y*gridSize+2, gridSize-4, gridSize-4); }
+        
+        // Водяной знак с авторством
+        ctx.font = "9px 'Segoe UI'";
+        ctx.fillStyle = "rgba(255,255,255,0.12)";
+        ctx.fillText("@zevs_svez", canvas.width - 58, canvas.height - 4);
     }
     
     function startGame() {
